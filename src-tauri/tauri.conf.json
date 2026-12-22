@@ -1,11 +1,11 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "goPanda",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "identifier": "com.dot.gopanda",
   "build": {
-    "beforeDevCommand": "npm run dev",
-    "devUrl": "http://localhost:3000",
+    "beforeDevCommand": "npm run dev -- --port 1420 --strictPort --host 127.0.0.1",
+    "devUrl": "http://127.0.0.1:1420",
     "beforeBuildCommand": "npm run build",
     "frontendDist": "../dist"
   },
@@ -14,20 +14,21 @@
       {
         "title": "goPanda - Focus Timer & Productivity Studio",
         "label": "main",
-        "width": 1240,
-        "height": 840,
-        "minWidth": 900,
-        "minHeight": 650,
-        "resizable": true,
+        "width": 184,
+        "height": 184,
+        "minWidth": 184,
+        "minHeight": 184,
+        "resizable": false,
         "transparent": true,
-        "decorations": true,
+        "decorations": false,
         "center": true,
         "maximized": false,
-        "alwaysOnTop": false,
+        "alwaysOnTop": true,
         "skipTaskbar": false,
-        "shadow": true,
+        "shadow": false,
         "visible": true,
-        "noRedirectionBitmap": true
+        "useHttpsScheme": true,
+        "url": "index.html"
       }
     ],
     "security": {

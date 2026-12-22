@@ -4,7 +4,7 @@ import App from './app/App.tsx';
 import './index.css';
 
 // Register Service Worker for offline capability & auto-updates on new pushes
-if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+if (!('__TAURI_INTERNALS__' in window) && 'serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').then((registration) => {
       registration.update();
@@ -33,3 +33,4 @@ createRoot(document.getElementById('root')!).render(
     </div>
   </StrictMode>,
 );
+

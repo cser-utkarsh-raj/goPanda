@@ -14,13 +14,9 @@ export const isDesktopApp = (): boolean => {
 
 export const desktopSwitchViewMode = async (mode: 'full' | 'widget') => {
   if (isTauri()) {
-    try {
-      const { invoke } = await import('@tauri-apps/api/core');
-      await invoke('switch_view_mode', { mode });
-      return;
-    } catch {
-      // Fallback
-    }
+    const { invoke } = await import('@tauri-apps/api/core');
+    await invoke('switch_view_mode', { mode });
+    return;
   }
 
   if (isElectron() && window.electronAPI) {
@@ -101,3 +97,4 @@ export const onDesktopModeChanged = async (callback: (mode: 'full' | 'widget') =
 
   return () => {};
 };
+

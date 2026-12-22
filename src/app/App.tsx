@@ -45,7 +45,7 @@ import {
   desktopSwitchViewMode,
   desktopToggleFullScreen,
   isDesktopApp,
-  onDesktopModeChanged,
+  isTauri,
 } from '../services/desktopBridge';
 
 const DEFAULT_SETTINGS: TimerSettings = {
@@ -167,7 +167,7 @@ export default function App() {
     if (isDesktopApp()) return 'app';
     return window.location.hash === '#app' ? 'app' : 'home';
   });
-  const [viewMode, setViewMode] = useState<'full' | 'mini' | 'zen' | 'widget'>('full');
+  const [viewMode, setViewMode] = useState<'full' | 'mini' | 'zen' | 'widget'>(() => isTauri() ? 'widget' : 'full');
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [mobileTab, setMobileTab] = useState<'timer' | 'tasks' | 'notes'>('timer');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -266,10 +266,10 @@ export default function App() {
 
       interval = setInterval(() => {
         const now = Date.now();
-        const delta = Math.round((now - lastTickRef.current) / 1000);
+        const delta = Math.floor((now - lastTickRef.current) / 1000);
 
         if (delta >= 1) {
-          lastTickRef.current = now;
+          lastTickRef.current += delta * 1000;
 
           // 1. Advance Stopwatch
           if (timerMode === 'stopwatch') {
@@ -314,7 +314,7 @@ export default function App() {
             );
           }
         }
-      }, 1000);
+      }, 250);
     }
 
     return () => {
@@ -340,6 +340,8 @@ export default function App() {
   // Keyboard Shortcuts Listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (currentScreen === 'home' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return;
       if (['input', 'textarea'].includes((e.target as HTMLElement)?.tagName?.toLowerCase() || '')) {
         return;
       }
@@ -353,13 +355,14 @@ export default function App() {
       } else if (e.key.toLowerCase() === 's' && timerMode === 'pomodoro') {
         handleNextPhase();
       } else if (e.key.toLowerCase() === 'm') {
-        setViewMode((prev) => (prev === 'mini' ? 'full' : 'mini'));
+        if (isDesktopApp()) changeWindow(viewMode === 'widget' ? 'full' : 'widget');
+        else setViewMode((prev) => (prev === 'mini' ? 'full' : 'mini'));
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [timerMode, handleNextPhase, settings.soundEnabled]);
+  }, [viewMode, currentScreen, timerMode, handleNextPhase, settings.soundEnabled]);
 
   // Timer Control Handlers
   const handleTogglePlayPause = () => {
@@ -468,15 +471,14 @@ export default function App() {
     }
   };
 
-  const [showFloatingWidget, setShowFloatingWidget] = useState(true);
+  const [showFloatingWidget, setShowFloatingWidget] = useState(false);
 
   const activeTask = subtasks.find((t) => t.id === activeTaskId) || null;
 
   const handleToggleFloatingWidget = () => {
     if (settings.soundEnabled) playBambooClick(0.2);
     if (isDesktopApp()) {
-      desktopSwitchViewMode('widget');
-      setViewMode('widget');
+      changeWindow('widget');
     } else {
       setShowFloatingWidget((prev) => !prev);
       if (!showFloatingWidget) {
@@ -506,29 +508,17 @@ export default function App() {
     if (settings.soundEnabled) playBambooClick(0.2);
     const nextMode = viewMode === 'mini' ? 'full' : 'mini';
     setViewMode(nextMode);
-    if (isDesktopApp()) {
-      desktopSwitchViewMode(nextMode === 'mini' ? 'widget' : 'full');
-    }
   };
 
-  useEffect(() => {
-    let unlisten: (() => void) | undefined;
-
-    if (isDesktopApp()) {
-      desktopSwitchViewMode('full');
-      setViewMode('full');
-    }
-
-    onDesktopModeChanged((mode) => {
+  async function changeWindow(mode: 'widget' | 'full') {
+    try {
+      await desktopSwitchViewMode(mode);
+      setIsFullScreen(false);
       setViewMode(mode);
-    }).then((cleanup) => {
-      unlisten = cleanup;
-    });
-
-    return () => {
-      if (unlisten) unlisten();
-    };
-  }, []);
+    } catch (error) {
+      window.alert('Could not switch goPanda windows: ' + String(error));
+    }
+  }
 
   // Dedicated clean floating widget window for Desktop overlay & popout
   if (viewMode === 'widget') {
@@ -547,8 +537,7 @@ export default function App() {
           onTogglePlayPause={handleTogglePlayPause}
           onSkipPhase={handleNextPhase}
           onExpand={() => {
-            setViewMode('full');
-            desktopSwitchViewMode('full');
+            changeWindow('full');
           }}
           bubbleNotification={customSpeech}
         />
@@ -639,7 +628,7 @@ export default function App() {
             title="Pop-out borderless circular floating Panda widget over all apps"
           >
             <PandaLogo size={14} />
-            <span className="hidden md:inline">Pop Out Circle Widget</span>
+            <span className="hidden md:inline">Panda pet</span>
           </button>
 
           {/* Showcase & Downloads (Web only link back to Homepage/Downloads) */}
@@ -674,7 +663,7 @@ export default function App() {
             <span>Reset</span>
           </button>
 
-          {/* Toggle View Mode (Full Workspace vs Compact Focus) */}
+          {/* Toggle View Mode (Full Workspace vs Compact) */}
           <button
             id="btn-toggle-view-mode"
             onClick={handleToggleViewMode}
@@ -689,7 +678,7 @@ export default function App() {
             ) : (
               <>
                 <Minimize2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span className="hidden sm:inline">Compact Focus</span>
+                <span className="hidden sm:inline">Compact</span>
               </>
             )}
           </button>
@@ -735,7 +724,7 @@ export default function App() {
       {/* Main Content Area */}
       <main className="w-full max-w-7xl flex-1 flex flex-col justify-center">
         {viewMode === 'mini' ? (
-          /* Compact Focus Mode: Sleek, Distraction-Free View */
+          /* Compact Mode: Sleek, Distraction-Free View */
           <div className="flex-1 flex flex-col items-center justify-center p-4 max-w-xl mx-auto w-full">
             <div className="w-full bg-white p-6 sm:p-8 rounded-[28px] border-2 border-black shadow-[6px_6px_0px_0px_#000] flex flex-col items-center gap-4">
               {/* Panda Mascot */}
@@ -994,7 +983,7 @@ export default function App() {
             soundEnabled={settings.soundEnabled}
             onTogglePlayPause={handleTogglePlayPause}
             onSkipPhase={handleNextPhase}
-            onExpand={() => setViewMode('full')}
+            onExpand={() => { setShowFloatingWidget(false); setViewMode("full"); }}
             bubbleNotification={customSpeech || celebrationToast}
           />
         )}
@@ -1029,3 +1018,4 @@ export default function App() {
     </>
   );
 }
+

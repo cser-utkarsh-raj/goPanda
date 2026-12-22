@@ -31,3 +31,64 @@
   background: #059669;
 }
 
+
+
+body {background:#f5f7f0;color:#1e342d;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+button,a {cursor:pointer}
+html:has(.native-pet),body:has(.native-pet){background:transparent!important;overflow:hidden}
+.pet-shell{position:fixed;width:184px;height:184px;z-index:80;user-select:none;touch-action:none;display:grid;place-items:center}
+.native-pet{inset:0;margin:auto}
+.pet-grip{cursor:grab}
+.pet-grip:active{cursor:grabbing}
+.pet-dial{width:152px;height:152px;padding:5px;border-radius:50%;box-shadow:0 5px 12px #0b271b38,0 0 0 3px #18362e}
+.pet-core{width:100%;height:100%;background:radial-gradient(circle at 50% 12%,#385b4d,#132b27 80%);border-radius:50%;display:flex;align-items:center;flex-direction:column;color:#fffff6;box-shadow:inset 0 0 0 3px #18362e}
+.pet-face{width:84px;margin:6px auto 0;transform-origin:50% 90%;animation:pet-breathe 5s ease-in-out infinite;pointer-events:none}
+.pet-blink{transform-origin:center;transform-box:fill-box;animation:pet-blink 6s infinite}
+@keyframes pet-breathe{50%{transform:translateY(-2px) rotate(-4deg)}}
+@keyframes pet-blink{0%,47%,51%,100%{transform:scaleY(1)}49%{transform:scaleY(.05)}}
+@media(prefers-reduced-motion:reduce){.pet-face,.pet-blink{animation:none}}
+.pet-core strong{font-variant-numeric:tabular-nums;line-height:32px;letter-spacing:-1px}
+.pet-core small{font-size:10px;letter-spacing:1.5px;font-weight:600;text-transform:uppercase;color:#b6e6cb}
+.pet-shell button{display:grid;place-items:center;position:absolute;background:#fbfcf3;color:#1b3f34;border-radius:50%;width:30px;height:30px;box-shadow:0 2px 7px #14312633}
+.pet-shell button:hover{background:#a8f1c9}
+.pet-shell .pet-play{bottom:2px;left:75px;width:34px;height:34px;background:#9ce8bf}
+.pet-expand{right:12px;top:22px}
+.pet-close{left:12px;top:22px;opacity:0}
+.pet-shell:hover .pet-close,.pet-close:focus-visible{opacity:1}
+#pomo-panda-app{background:#f5f7f0}
+#pomo-panda-app [class*="border-black"]{border-color:#dce5dc;border-width:1px}
+#pomo-panda-app [class*="shadow-"]{box-shadow:0 3px 14px #14372409}
+#pomo-panda-app .font-black{font-weight:650}
+#pomo-panda-app .uppercase{text-transform:none;letter-spacing:0}
+#pomo-panda-app header{flex-wrap:wrap;gap:10px}
+#pomo-panda-app header>div:last-child{flex-wrap:wrap}
+#pomo-panda-app #btn-toggle-floating-widget{background:#245642;color:white;padding:10px 16px}
+#pomo-panda-app .bg-emerald-400{background:#a6e3c2}
+.grove{max-width:1200px;margin:auto;padding:0 5%;color:#193d31}
+.grove header,.grove footer,.wordmark,.grove a,.grove-actions,.grove button,.grove-downloads>div{display:flex;align-items:center;gap:9px}
+.grove header,.grove footer{justify-content:space-between;padding:22px 0;font-size:14px}
+.grove header{border-bottom:1px solid #dae3d7}
+.wordmark{font-size:23px;font-weight:750;letter-spacing:-1px}
+.wordmark .pet-face{width:44px;margin:0}
+.grove-hero{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:5%;padding:6% 0}
+.grove h1{font-size:clamp(40px,5vw,73px);letter-spacing:-.065em;font-weight:650;line-height:1.04}
+.grove h1 em{font-family:Georgia,serif;font-weight:400;color:#487e5a;letter-spacing:-.05em}
+.grove p{max-width:390px;font-size:17px;line-height:1.65;color:#50665c;margin:24px 0}
+.grove-actions{flex-wrap:wrap}
+.grove-actions>*{padding:14px 18px;border-radius:14px;font-weight:600;font-size:14px;border:1px solid #ccdacf}
+.grove .get{background:#235641;color:white}
+.grove-actions>*:hover,.grove-downloads a:hover{filter:brightness(1.1);box-shadow:0 4px 14px #21472922}
+.grove-scene{display:grid;place-items:center;min-height:360px;position:relative;background:linear-gradient(155deg,#b4d8c5,#fff1c9);isolation:isolate;overflow:hidden;border-radius:32px}
+.grove-sun{position:absolute;right:12%;top:10%;width:82px;height:82px;border-radius:50%;background:#fff3c5;box-shadow:0 0 60px #ffedb3}
+.grove-hills,.grove-hills:before,.grove-hills:after{content:"";position:absolute;width:135%;height:74%;left:-50%;bottom:-29%;border-radius:50%;background:#92bda0;transform:rotate(12deg)}
+.grove-hills:before{background:#699c80;left:48%;bottom:29%;transform:rotate(-36deg)}
+.grove-hills:after{background:#3e7059;left:10%;bottom:0}
+.grove-scene .pet-dial{transform:scale(1.48);box-shadow:0 13px 25px #0b271b42,0 0 0 3px #18362e}
+.grove h2{font-size:21px;font-weight:650;letter-spacing:-.6px;margin-bottom:16px}
+.grove-downloads{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grove-downloads>div{padding:19px;background:#fff;border:1px solid #dce5da;border-radius:18px;gap:14px}
+.grove-downloads small{display:block;color:#587064}
+.grove-downloads small a{display:inline;text-decoration:underline}
+.grove-downloads>div>a{margin-left:auto;background:#e7f2e6;padding:12px;border-radius:50%}
+.grove footer{border-top:1px solid #dae3d7;margin-top:40px;color:#577064}
+@media(max-width:800px){.grove-hero,.grove-downloads{grid-template-columns:1fr;gap:16px}.grove-scene{min-height:280px}.grove-scene .pet-dial{transform:scale(1.32)}}
